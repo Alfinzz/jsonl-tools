@@ -17,3 +17,11 @@ node jsonl.mjs to-array sample.jsonl
 ```
 
 The command validates every record before printing the array. It copies the original JSON values into the array, preserving number precision and escape sequences.
+
+## Preview the first records
+
+```sh
+node jsonl.mjs preview 1 sample.jsonl
+```
+
+The preview validates the entire input and emits up to the requested number of records as JSONL, ready to pipe to another tool.
