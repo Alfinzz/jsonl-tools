@@ -21,19 +21,27 @@ function readRecords(source) {
   return records;
 }
 
-const [command, source = '-', ...extra] = process.argv.slice(2);
 const commands = new Map([
-  ['validate', (records) => `Valid JSONL (${records.length} records).`],
-  ['to-array', (records) => records.length ? `[\n  ${records.join(',\n  ')}\n]` : '[]'],
+  ['validate', (records) => `Valid JSONL (${records.length} records).\n`],
+  ['to-array', (records) => records.length ? `[\n  ${records.join(',\n  ')}\n]\n` : '[]\n'],
+  ['preview', (records, count) => records.slice(0, count).map((record) => `${record}\n`).join('')],
 ]);
 
+const [command, ...args] = process.argv.slice(2);
+const countText = command === 'preview' ? args.shift() : undefined;
+const count = Number(countText);
+const [source = '-', ...extra] = args;
+
 if (!commands.has(command) || extra.length > 0) {
-  console.error('Usage: node jsonl.mjs <validate|to-array> [file|-]');
+  console.error('Usage: node jsonl.mjs <validate|to-array> [file|-]\n       node jsonl.mjs preview <count> [file|-]');
+  process.exitCode = 2;
+} else if (command === 'preview' && (!/^\d+$/.test(countText) || !Number.isSafeInteger(count))) {
+  console.error('Preview count must be a non-negative integer.');
   process.exitCode = 2;
 } else {
   try {
     const records = readRecords(source);
-    console.log(commands.get(command)(records));
+    process.stdout.write(commands.get(command)(records, count));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
