@@ -22,14 +22,18 @@ function readRecords(source) {
 }
 
 const [command, source = '-', ...extra] = process.argv.slice(2);
+const commands = new Map([
+  ['validate', (records) => `Valid JSONL (${records.length} records).`],
+  ['to-array', (records) => records.length ? `[\n  ${records.join(',\n  ')}\n]` : '[]'],
+]);
 
-if (command !== 'validate' || extra.length > 0) {
-  console.error('Usage: node jsonl.mjs validate [file|-]');
+if (!commands.has(command) || extra.length > 0) {
+  console.error('Usage: node jsonl.mjs <validate|to-array> [file|-]');
   process.exitCode = 2;
 } else {
   try {
     const records = readRecords(source);
-    console.log(`Valid JSONL (${records.length} records).`);
+    console.log(commands.get(command)(records));
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;
